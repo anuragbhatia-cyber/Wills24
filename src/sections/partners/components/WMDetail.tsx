@@ -23,7 +23,6 @@ import {
   ArrowDownLeft,
   FileText,
   Eye,
-  UserPlus,
   Shield,
   ChevronRight,
   Gem,
@@ -40,18 +39,17 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog'
 import { AddWMForm } from './AddWMForm'
+import { WMTeamTab } from './WMTeamTab'
 import type {
   WMDetailProps,
   WealthManager,
   WMWalletTransaction,
-  WMTeamMember,
   WMCustomer,
   WMPackage,
   WMPackageStatus,
   WMTier,
   WMStatus,
   WalletTransactionType,
-  TeamMemberStatus,
 } from '@/../product/sections/partners/types'
 
 // ---------------------------------------------------------------------------
@@ -79,11 +77,6 @@ const TIER_CONFIG: Record<WMTier, { label: string; icon: React.ReactNode; bg: st
 const TXN_TYPE_CONFIG: Record<WalletTransactionType, { label: string; icon: React.ReactNode; color: string; sign: string }> = {
   package_purchase: { label: 'Package Purchase', icon: <ArrowDownLeft size={12} />, color: 'text-emerald-600 dark:text-emerald-400', sign: '+' },
   will_used: { label: 'Will Used', icon: <ArrowUpRight size={12} />, color: 'text-red-500 dark:text-red-400', sign: '−' },
-}
-
-const TEAM_STATUS_CONFIG: Record<TeamMemberStatus, { label: string; dot: string; text: string }> = {
-  active: { label: 'Active', dot: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-400' },
-  inactive: { label: 'Inactive', dot: 'bg-neutral-400', text: 'text-neutral-500 dark:text-neutral-400' },
 }
 
 const PACKAGE_STATUS_CONFIG: Record<WMPackageStatus, { label: string; bg: string; text: string }> = {
@@ -143,6 +136,10 @@ export function WMDetail({
   onToggleStatus,
   onViewCustomer,
   onAddTeamMember,
+  onEditTeamMember,
+  onToggleTeamMemberStatus,
+  onResendTeamInvite,
+  onRemoveTeamMember,
   onBack,
 }: WMDetailProps) {
   const [activeTab, setActiveTab] = useState<TabKey>('details')
@@ -151,24 +148,10 @@ export function WMDetail({
   // Modal states
   const [showEditModal, setShowEditModal] = useState(false)
   const [showToggleStatus, setShowToggleStatus] = useState(false)
-  const [showAddTeamMember, setShowAddTeamMember] = useState(false)
-
-  const [teamMemberForm, setTeamMemberForm] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    designation: '',
-  })
 
   function handleToggleStatusConfirm() {
     onToggleStatus?.()
     setShowToggleStatus(false)
-  }
-
-  function handleAddTeamMemberSave() {
-    onAddTeamMember?.()
-    setShowAddTeamMember(false)
-    setTeamMemberForm({ name: '', email: '', phone: '', designation: '' })
   }
 
   // Early return: render AddWMForm in edit mode when Edit Profile is invoked
@@ -310,7 +293,15 @@ export function WMDetail({
           <WalletTab transactions={walletTransactions} />
         )}
         {activeTab === 'team' && (
-          <TeamTab teamMembers={teamMembers} onAddTeamMember={() => setShowAddTeamMember(true)} />
+          <WMTeamTab
+            teamMembers={teamMembers}
+            wealthManager={wm}
+            onAddTeamMember={onAddTeamMember}
+            onEditTeamMember={onEditTeamMember}
+            onToggleTeamMemberStatus={onToggleTeamMemberStatus}
+            onResendTeamInvite={onResendTeamInvite}
+            onRemoveTeamMember={onRemoveTeamMember}
+          />
         )}
         {activeTab === 'customers' && (
           <CustomersTab customers={customers} onViewCustomer={onViewCustomer} />
@@ -354,73 +345,6 @@ export function WMDetail({
         </DialogContent>
       </Dialog>
 
-      {/* ── Add Team Member Modal ─────────────────────────────────────── */}
-      <Dialog open={showAddTeamMember} onOpenChange={setShowAddTeamMember}>
-        <DialogContent className="bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800">
-          <DialogHeader>
-            <DialogTitle className="text-neutral-900 dark:text-neutral-100">Add Team Member</DialogTitle>
-            <DialogDescription className="text-neutral-500 dark:text-neutral-400">
-              Add a new team member to this partner's team.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div>
-              <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Name</label>
-              <input
-                type="text"
-                value={teamMemberForm.name}
-                onChange={(e) => setTeamMemberForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder="Full name"
-                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder-neutral-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Email</label>
-              <input
-                type="email"
-                value={teamMemberForm.email}
-                onChange={(e) => setTeamMemberForm((f) => ({ ...f, email: e.target.value }))}
-                placeholder="email@example.com"
-                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder-neutral-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Phone</label>
-              <input
-                type="tel"
-                value={teamMemberForm.phone}
-                onChange={(e) => setTeamMemberForm((f) => ({ ...f, phone: e.target.value }))}
-                placeholder="+91 XXXXX XXXXX"
-                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder-neutral-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Role / Designation</label>
-              <input
-                type="text"
-                value={teamMemberForm.designation}
-                onChange={(e) => setTeamMemberForm((f) => ({ ...f, designation: e.target.value }))}
-                placeholder="e.g. Relationship Manager"
-                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder-neutral-500"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <button
-              onClick={() => setShowAddTeamMember(false)}
-              className="rounded-lg border border-neutral-300 dark:border-neutral-600 px-4 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleAddTeamMemberSave}
-              className="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-medium text-white hover:bg-yellow-600 transition-colors"
-            >
-              Add Member
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }
@@ -592,99 +516,6 @@ function WalletTab({ transactions }: { transactions: WMWalletTransaction[] }) {
           })
         )}
       </div>
-    </div>
-  )
-}
-
-// ── Team Tab ────────────────────────────────────────────────────────────────
-
-function TeamTab({
-  teamMembers,
-  onAddTeamMember,
-}: {
-  teamMembers: WMTeamMember[]
-  onAddTeamMember?: () => void
-}) {
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Team Members</h2>
-        <button
-          onClick={onAddTeamMember}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-yellow-500 rounded-lg hover:bg-yellow-500 transition-colors cursor-pointer shadow-sm"
-        >
-          <UserPlus size={12} />
-          Add Member
-        </button>
-      </div>
-
-      {teamMembers.length === 0 ? (
-        <EmptyState icon={<Users size={32} />} title="No team members" subtitle="This partner hasn't added any team members yet" />
-      ) : (
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-xs dark:shadow-none overflow-hidden">
-          {/* Desktop table header */}
-          <div className="hidden sm:grid grid-cols-[minmax(140px,2fr)_minmax(120px,1.5fr)_minmax(100px,1fr)_100px_80px_80px] gap-2 px-5 py-3 bg-neutral-50 dark:bg-neutral-800/40 border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            <span>Name</span>
-            <span>Email</span>
-            <span>Phone</span>
-            <span>Designation</span>
-            <span className="text-center">Status</span>
-            <span className="text-right">Joined</span>
-          </div>
-
-          {teamMembers.map((member, idx) => {
-            const isLast = idx === teamMembers.length - 1
-            const statusCfg = TEAM_STATUS_CONFIG[member.status]
-            const fullName = `${member.firstName} ${member.lastName}`
-            return (
-              <div key={member.id}>
-                {/* Desktop row */}
-                <div className={`hidden sm:grid grid-cols-[minmax(140px,2fr)_minmax(120px,1.5fr)_minmax(100px,1fr)_100px_80px_80px] gap-2 px-5 py-3.5 items-center ${!isLast ? 'border-b border-neutral-100 dark:border-neutral-800/60' : ''}`}>
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${getAvatarColor(fullName)}`}>
-                      {getInitials(fullName)}
-                    </div>
-                    <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate">{fullName}</p>
-                  </div>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate">{member.email}</p>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-300">{member.phone}</p>
-                  <span className="inline-block px-1.5 py-0.5 text-[10px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 rounded truncate">
-                    {member.designation}
-                  </span>
-                  <div className="flex justify-center">
-                    <span className={`inline-flex items-center gap-1 text-[10px] font-semibold ${statusCfg.text}`}>
-                      {statusCfg.label}
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-neutral-400 dark:text-neutral-500 text-right">{formatDate(member.joinedAt)}</p>
-                </div>
-
-                {/* Mobile card */}
-                <div className={`sm:hidden px-5 py-4 ${!isLast ? 'border-b border-neutral-100 dark:border-neutral-800/60' : ''}`}>
-                  <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${getAvatarColor(fullName)}`}>
-                      {getInitials(fullName)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{fullName}</p>
-                        <span className={`inline-flex items-center gap-1 text-[10px] font-semibold ${statusCfg.text}`}>
-                          {statusCfg.label}
-                        </span>
-                      </div>
-                      <p className="text-xs text-neutral-500 dark:text-neutral-400">{member.designation}</p>
-                      <div className="flex items-center gap-3 mt-1 text-[10px] text-neutral-400 dark:text-neutral-500">
-                        <span>{member.phone}</span>
-                        <span>{member.email}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
     </div>
   )
 }

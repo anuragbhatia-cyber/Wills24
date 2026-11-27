@@ -53,8 +53,23 @@
       "totalCustomers": 18,
       "totalLeads": 42,
       "activeCases": 6,
-      "permissions": ["leads", "customers", "cases", "documents"],
-      "dashboardVisibility": ["kpis", "sales", "cases", "customers"],
+      "permissions": [
+        "leads",
+        "customers",
+        "cases",
+        "documents"
+      ],
+      "moduleAccess": {
+        "leads": "edit",
+        "customers": "edit",
+        "cases": "comment"
+      },
+      "dashboardVisibility": [
+        "kpis",
+        "sales",
+        "cases",
+        "customers"
+      ],
       "joinedAt": "2024-08-10T10:00:00Z",
       "lastActive": "2026-04-16T14:30:00Z"
     },
@@ -94,8 +109,18 @@
       "totalCustomers": 24,
       "totalLeads": 55,
       "activeCases": 8,
-      "permissions": ["leads", "customers", "cases", "documents"],
-      "dashboardVisibility": ["kpis", "sales", "cases", "customers"],
+      "permissions": [
+        "leads",
+        "customers",
+        "cases",
+        "documents"
+      ],
+      "dashboardVisibility": [
+        "kpis",
+        "sales",
+        "cases",
+        "customers"
+      ],
       "joinedAt": "2024-06-15T10:00:00Z",
       "lastActive": "2026-04-17T09:15:00Z"
     },
@@ -135,8 +160,16 @@
       "totalCustomers": 11,
       "totalLeads": 28,
       "activeCases": 3,
-      "permissions": ["leads", "customers", "cases"],
-      "dashboardVisibility": ["kpis", "sales", "customers"],
+      "permissions": [
+        "leads",
+        "customers",
+        "cases"
+      ],
+      "dashboardVisibility": [
+        "kpis",
+        "sales",
+        "customers"
+      ],
       "joinedAt": "2025-01-20T10:00:00Z",
       "lastActive": "2026-04-15T11:00:00Z"
     },
@@ -176,8 +209,14 @@
       "totalCustomers": 5,
       "totalLeads": 14,
       "activeCases": 2,
-      "permissions": ["leads", "customers"],
-      "dashboardVisibility": ["kpis", "sales"],
+      "permissions": [
+        "leads",
+        "customers"
+      ],
+      "dashboardVisibility": [
+        "kpis",
+        "sales"
+      ],
       "joinedAt": "2025-06-01T10:00:00Z",
       "lastActive": "2026-04-14T16:45:00Z"
     },
@@ -217,8 +256,16 @@
       "totalCustomers": 7,
       "totalLeads": 19,
       "activeCases": 0,
-      "permissions": ["leads", "customers", "cases"],
-      "dashboardVisibility": ["kpis", "sales", "cases"],
+      "permissions": [
+        "leads",
+        "customers",
+        "cases"
+      ],
+      "dashboardVisibility": [
+        "kpis",
+        "sales",
+        "cases"
+      ],
       "joinedAt": "2024-11-05T10:00:00Z",
       "lastActive": "2026-02-20T10:00:00Z"
     },
@@ -258,8 +305,18 @@
       "totalCustomers": 16,
       "totalLeads": 38,
       "activeCases": 5,
-      "permissions": ["leads", "customers", "cases", "documents"],
-      "dashboardVisibility": ["kpis", "sales", "cases", "customers"],
+      "permissions": [
+        "leads",
+        "customers",
+        "cases",
+        "documents"
+      ],
+      "dashboardVisibility": [
+        "kpis",
+        "sales",
+        "cases",
+        "customers"
+      ],
       "joinedAt": "2024-09-01T10:00:00Z",
       "lastActive": "2026-04-16T18:00:00Z"
     }
@@ -438,68 +495,177 @@
     {
       "id": "WTM-001",
       "wmId": "WPAT-00001",
+      "code": "WPAT-00001-S01",
       "firstName": "Saurabh",
       "lastName": "Mehra",
       "email": "saurabh@mehra-advisory.com",
       "phone": "+91 98100 44556",
       "designation": "Associate Partner",
+      "access": {
+        "leads": "edit",
+        "customers": "edit",
+        "cases": "comment",
+        "documents": "edit"
+      },
       "status": "active",
-      "joinedAt": "2025-03-01T10:00:00Z"
+      "joinedAt": "2025-03-01T10:00:00Z",
+      "lastActiveAt": "2025-11-25T16:20:00Z",
+      "assignedLeads": 14,
+      "assignedCustomers": 7,
+      "assignedCases": 3,
+      "creditsUsed": 4
     },
     {
       "id": "WTM-002",
       "wmId": "WPAT-00001",
+      "code": "WPAT-00001-S02",
       "firstName": "Kavita",
       "lastName": "Singh",
       "email": "kavita@mehra-advisory.com",
       "phone": "+91 98100 77889",
       "designation": "Relationship Manager",
+      "access": {
+        "leads": "edit",
+        "customers": "comment",
+        "cases": "view",
+        "documents": "edit"
+      },
       "status": "active",
-      "joinedAt": "2025-06-15T10:00:00Z"
+      "joinedAt": "2025-06-15T10:00:00Z",
+      "lastActiveAt": "2025-11-24T11:05:00Z",
+      "assignedLeads": 9,
+      "assignedCustomers": 4,
+      "assignedCases": 0,
+      "creditsUsed": 2
+    },
+    {
+      "id": "WTM-007",
+      "wmId": "WPAT-00001",
+      "code": "WPAT-00001-S03",
+      "firstName": "Nikhil",
+      "lastName": "Arora",
+      "email": "nikhil@mehra-advisory.com",
+      "phone": "+91 98100 66221",
+      "designation": "Junior Advisor",
+      "access": {
+        "customers": "view",
+        "documents": "edit"
+      },
+      "status": "invited",
+      "joinedAt": "2025-11-21T10:00:00Z",
+      "invitedAt": "2025-11-21T10:00:00Z",
+      "assignedLeads": 0,
+      "assignedCustomers": 0,
+      "assignedCases": 0,
+      "creditsUsed": 0
+    },
+    {
+      "id": "WTM-008",
+      "wmId": "WPAT-00001",
+      "code": "WPAT-00001-S04",
+      "firstName": "Aditya",
+      "lastName": "Sharma",
+      "email": "aditya@mehra-advisory.com",
+      "phone": "+91 98100 55667",
+      "designation": "Associate",
+      "access": {
+        "leads": "comment",
+        "customers": "view",
+        "cases": "revoked"
+      },
+      "status": "inactive",
+      "joinedAt": "2025-08-28T10:00:00Z",
+      "lastActiveAt": "2025-11-12T10:00:00Z",
+      "assignedLeads": 0,
+      "assignedCustomers": 0,
+      "assignedCases": 0,
+      "creditsUsed": 1
     },
     {
       "id": "WTM-003",
       "wmId": "WPAT-00002",
+      "code": "WPAT-00002-S01",
       "firstName": "Aman",
       "lastName": "Shah",
       "email": "aman.shah@wealthbridge.in",
       "phone": "+91 99887 22110",
       "designation": "Junior Partner",
+      "access": {
+        "leads": "edit",
+        "customers": "edit",
+        "cases": "comment"
+      },
       "status": "active",
-      "joinedAt": "2025-01-10T10:00:00Z"
+      "joinedAt": "2025-01-10T10:00:00Z",
+      "lastActiveAt": "2025-11-22T09:40:00Z",
+      "assignedLeads": 11,
+      "assignedCustomers": 5,
+      "assignedCases": 2,
+      "creditsUsed": 3
     },
     {
       "id": "WTM-004",
       "wmId": "WPAT-00002",
+      "code": "WPAT-00002-S02",
       "firstName": "Riya",
       "lastName": "Patel",
       "email": "riya.patel@wealthbridge.in",
       "phone": "+91 99887 33221",
       "designation": "Relationship Manager",
+      "access": {
+        "leads": "edit",
+        "customers": "view"
+      },
       "status": "active",
-      "joinedAt": "2025-04-20T10:00:00Z"
+      "joinedAt": "2025-04-20T10:00:00Z",
+      "lastActiveAt": "2025-11-20T14:10:00Z",
+      "assignedLeads": 6,
+      "assignedCustomers": 3,
+      "assignedCases": 1,
+      "creditsUsed": 1
     },
     {
       "id": "WTM-005",
       "wmId": "WPAT-00002",
+      "code": "WPAT-00002-S03",
       "firstName": "Kunal",
       "lastName": "Desai",
       "email": "kunal.desai@wealthbridge.in",
       "phone": "+91 99887 44332",
       "designation": "Associate Partner",
+      "access": {
+        "customers": "view",
+        "cases": "revoked"
+      },
       "status": "inactive",
-      "joinedAt": "2024-09-01T10:00:00Z"
+      "joinedAt": "2024-09-01T10:00:00Z",
+      "lastActiveAt": "2025-06-02T10:00:00Z",
+      "assignedLeads": 0,
+      "assignedCustomers": 0,
+      "assignedCases": 0,
+      "creditsUsed": 1
     },
     {
       "id": "WTM-006",
       "wmId": "WPAT-00006",
+      "code": "WPAT-00006-S01",
       "firstName": "Arnab",
       "lastName": "Roy",
       "email": "arnab.roy@dcestate.com",
       "phone": "+91 97480 55667",
       "designation": "Junior Partner",
+      "access": {
+        "leads": "edit",
+        "customers": "comment",
+        "documents": "edit"
+      },
       "status": "active",
-      "joinedAt": "2025-02-01T10:00:00Z"
+      "joinedAt": "2025-02-01T10:00:00Z",
+      "lastActiveAt": "2025-11-23T17:30:00Z",
+      "assignedLeads": 4,
+      "assignedCustomers": 2,
+      "assignedCases": 1,
+      "creditsUsed": 2
     }
   ],
   "wmCustomers": [

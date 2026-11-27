@@ -18,7 +18,13 @@ export type WMAuthorRole = 'admin' | 'operations'
 
 export type WalletTransactionType = 'package_purchase' | 'will_used'
 
-export type TeamMemberStatus = 'active' | 'inactive'
+export type TeamMemberStatus = 'active' | 'inactive' | 'invited'
+
+/** How much a team member can do inside a module. Documents is on/off and always stored as 'edit'. */
+export type TeamAccessLevel = 'view' | 'comment' | 'edit'
+
+/** Per-module access. 'revoked' = previously granted, since removed (kept for audit display). Missing key = never granted. */
+export type TeamMemberAccess = Partial<Record<WMPermission, TeamAccessLevel | 'revoked'>>
 
 export type WMPackageStatus = 'active' | 'expired' | 'exhausted'
 
@@ -75,6 +81,8 @@ export interface WealthManager {
   totalLeads: number
   activeCases: number
   permissions: WMPermission[]
+  /** The WM's own level per permitted module (defaults to 'edit'); team members can't exceed it */
+  moduleAccess?: Partial<Record<WMPermission, TeamAccessLevel>>
   dashboardVisibility: WMDashboardVisibility[]
   joinedAt: string
   lastActive: string
@@ -139,13 +147,42 @@ export interface WMWalletTransaction {
 export interface WMTeamMember {
   id: string
   wmId: string
+  /** Display code: `<WM ID>-S<NN>` */
+  code: string
   firstName: string
   lastName: string
   email: string
   phone: string
   designation: string
+  /** Module access levels (modules limited to the WM's own permissions) */
+  access: TeamMemberAccess
   status: TeamMemberStatus
   joinedAt: string
+  /** When the invite was last sent (for invited members) */
+  invitedAt?: string
+  lastActiveAt?: string
+  /** Leads currently assigned to this member */
+  assignedLeads?: number
+  /** Customers currently assigned to this member */
+  assignedCustomers?: number
+  /** Cases currently assigned to this member */
+  assignedCases?: number
+  /** Will credits consumed from the WM's wallet by this member */
+  creditsUsed?: number
+}
+
+/** Payload captured by the Add / Edit Team Member flow */
+export interface TeamMemberFormData {
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  designation: string
+  access: TeamMemberAccess
+  /** How the first password is set (add flow only): emailed set-password link, or set by the WM now */
+  passwordSetup?: 'link' | 'manual'
+  /** Only when passwordSetup is 'manual' (min 6 characters) */
+  password?: string
 }
 
 // ---------------------------------------------------------------------------
@@ -238,8 +275,16 @@ export interface WMDetailProps {
   onAddFollowUp?: () => void
   /** Called when user wants to view a customer's details */
   onViewCustomer?: (customerId: string) => void
-  /** Called when user wants to add a team member */
-  onAddTeamMember?: () => void
+  /** Called when the Add Team Member flow is submitted */
+  onAddTeamMember?: (data: TeamMemberFormData) => void
+  /** Called when a team member's details or access are updated */
+  onEditTeamMember?: (memberId: string, data: TeamMemberFormData) => void
+  /** Called to activate / deactivate a team member */
+  onToggleTeamMemberStatus?: (memberId: string) => void
+  /** Called to resend the login invite to an invited member */
+  onResendTeamInvite?: (memberId: string) => void
+  /** Called to remove a team member from this WM's team */
+  onRemoveTeamMember?: (memberId: string) => void
   /** Called when user navigates back */
   onBack?: () => void
 }

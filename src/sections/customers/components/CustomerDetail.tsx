@@ -19,6 +19,8 @@ import {
   UserCircle,
   Hash,
   Paperclip,
+  Lock,
+  Unlock,
 } from 'lucide-react'
 import {
   Dialog,
@@ -177,6 +179,13 @@ export function CustomerDetail({
   const [followUpNotes, setFollowUpNotes] = useState('')
   const [followUpAttachments, setFollowUpAttachments] = useState<string[]>([])
 
+  // Document visibility: docId -> true means restricted (hidden from customer view)
+  const [restrictedDocs, setRestrictedDocs] = useState<Record<string, boolean>>({})
+
+  function toggleDocRestriction(docId: string) {
+    setRestrictedDocs(prev => ({ ...prev, [docId]: !prev[docId] }))
+  }
+
   function openEditModal() {
     setEditName(customer.name)
     setEditEmail(customer.email)
@@ -321,7 +330,14 @@ export function CustomerDetail({
             {activeTab === 'profile' && <ProfileTab customer={customer} />}
             {activeTab === 'services' && <ServicesTab services={services} onViewCase={onViewCase} />}
             {activeTab === 'cases' && <CasesTab cases={cases} onViewCase={onViewCase} />}
-            {activeTab === 'documents' && <DocumentsTab documents={documents} onDownload={onDownloadDocument} />}
+            {activeTab === 'documents' && (
+              <DocumentsTab
+                documents={documents}
+                restrictedDocs={restrictedDocs}
+                onToggleRestriction={toggleDocRestriction}
+                onDownload={onDownloadDocument}
+              />
+            )}
             {activeTab === 'payments' && <PaymentsTab payments={payments} />}
           </div>
 
@@ -667,32 +683,59 @@ function CasesTab({ cases, onViewCase }: { cases: CustomerCase[]; onViewCase?: (
 
 // ── Documents Tab ───────────────────────────────────────────────────────────
 
-function DocumentsTab({ documents, onDownload }: { documents: CustomerDocument[]; onDownload?: (docId: string) => void }) {
+function DocumentsTab({
+  documents,
+  restrictedDocs,
+  onToggleRestriction,
+  onDownload,
+}: {
+  documents: CustomerDocument[]
+  restrictedDocs: Record<string, boolean>
+  onToggleRestriction: (docId: string) => void
+  onDownload?: (docId: string) => void
+}) {
   if (documents.length === 0) {
     return <EmptyState icon={<FileText size={32} />} title="No documents" description="No documents have been generated for this customer." />
   }
 
+  const restrictedCount = documents.filter(d => restrictedDocs[d.id]).length
+
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-xs dark:shadow-none overflow-hidden">
+    <div className="space-y-3">
+      {/* Visibility summary */}
+      <div className="flex items-center justify-between px-4 py-2.5 bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-800 rounded-lg">
+        <div className="flex items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+          <Lock size={12} />
+          <span>
+            {restrictedCount === 0
+              ? 'All documents are visible to the customer.'
+              : `${restrictedCount} of ${documents.length} ${restrictedCount === 1 ? 'document is' : 'documents are'} restricted from customer view.`}
+          </span>
+        </div>
+      </div>
+
+      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-xs dark:shadow-none overflow-hidden">
       {/* Header */}
-      <div className="grid grid-cols-[1fr_100px_80px_60px_80px_48px] gap-2 px-5 py-3 bg-neutral-50 dark:bg-neutral-800/40 border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 hidden sm:grid">
+      <div className="grid grid-cols-[1fr_100px_80px_60px_80px_90px_48px] gap-2 px-5 py-3 bg-neutral-50 dark:bg-neutral-800/40 border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 hidden sm:grid">
         <span>Document</span>
         <span>Type</span>
         <span className="text-center">Version</span>
         <span className="text-center">Format</span>
         <span className="text-center">Status</span>
+        <span className="text-center">Visibility</span>
         <span />
       </div>
 
       {documents.map((doc, idx) => {
         const statusCfg = DOC_STATUS[doc.status]
         const isLast = idx === documents.length - 1
+        const isRestricted = !!restrictedDocs[doc.id]
 
         return (
           <div key={doc.id}>
             {/* Desktop row */}
             <div
-              className={`hidden sm:grid grid-cols-[1fr_100px_80px_60px_80px_48px] gap-2 px-5 py-3.5 items-center hover:bg-neutral-50 dark:hover:bg-neutral-800/30 transition-colors ${
+              className={`hidden sm:grid grid-cols-[1fr_100px_80px_60px_80px_90px_48px] gap-2 px-5 py-3.5 items-center hover:bg-neutral-50 dark:hover:bg-neutral-800/30 transition-colors ${
                 !isLast ? 'border-b border-neutral-100 dark:border-neutral-800/60' : ''
               }`}
             >
@@ -711,6 +754,20 @@ function DocumentsTab({ documents, onDownload }: { documents: CustomerDocument[]
               <span className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 text-center uppercase">{doc.format}</span>
               <div className="flex justify-center">
                 <StatusPill cfg={statusCfg} />
+              </div>
+              <div className="flex justify-center">
+                <button
+                  onClick={() => onToggleRestriction(doc.id)}
+                  title={isRestricted ? 'Restricted — click to make visible to customer' : 'Visible to customer — click to restrict'}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold transition-colors cursor-pointer ${
+                    isRestricted
+                      ? 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/30 dark:text-red-400 dark:hover:bg-red-950/50'
+                      : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:hover:bg-emerald-950/50'
+                  }`}
+                >
+                  {isRestricted ? <Lock size={11} /> : <Unlock size={11} />}
+                  {isRestricted ? 'Restricted' : 'Visible'}
+                </button>
               </div>
               <div className="flex justify-center">
                 <button
@@ -751,10 +808,24 @@ function DocumentsTab({ documents, onDownload }: { documents: CustomerDocument[]
                   </button>
                 </div>
               </div>
+              <div className="mt-2.5 flex justify-end">
+                <button
+                  onClick={() => onToggleRestriction(doc.id)}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold transition-colors cursor-pointer ${
+                    isRestricted
+                      ? 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/30 dark:text-red-400 dark:hover:bg-red-950/50'
+                      : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:hover:bg-emerald-950/50'
+                  }`}
+                >
+                  {isRestricted ? <Lock size={11} /> : <Unlock size={11} />}
+                  {isRestricted ? 'Restricted' : 'Visible to Customer'}
+                </button>
+              </div>
             </div>
           </div>
         )
       })}
+      </div>
     </div>
   )
 }
